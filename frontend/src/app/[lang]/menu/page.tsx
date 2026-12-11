@@ -1,8 +1,27 @@
 import { notFound } from "next/navigation";
 import menuData from "@/constants/menuData.json";
+import type { VariantConfig } from "@/components/ui/VariantSelector";
 import MenuClient from "./MenuClient";
 
 type Lang = "tr" | "en";
+
+type Localized = Record<Lang, string>;
+
+// Varyasyonlu ürünlerin (ör. dönerler) menuData.json'daki ham hali
+type SourceVariantFields = {
+  options?: {
+    id: string;
+    label: Localized;
+    choices: { id: string; label: Localized; icon?: string }[];
+  }[];
+  fixedNote?: { icon?: string; label: Localized };
+  variants?: {
+    selection: Record<string, string>;
+    price: number;
+    image: string;
+    description: Localized;
+  }[];
+};
 
 type LocalizedMenuItem = {
   id: string;
@@ -10,7 +29,33 @@ type LocalizedMenuItem = {
   price: number;
   description: string;
   image: string;
+  variantConfig?: VariantConfig;
 };
+
+function localizeVariantConfig(item: SourceVariantFields, lang: Lang): VariantConfig | undefined {
+  if (!item.options?.length || !item.variants?.length) return undefined;
+
+  return {
+    options: item.options.map((option) => ({
+      id: option.id,
+      label: option.label[lang],
+      choices: option.choices.map((choice) => ({
+        id: choice.id,
+        label: choice.label[lang],
+        icon: choice.icon,
+      })),
+    })),
+    fixedNote: item.fixedNote
+      ? { icon: item.fixedNote.icon, label: item.fixedNote.label[lang] }
+      : undefined,
+    variants: item.variants.map((variant) => ({
+      selection: variant.selection,
+      price: variant.price,
+      image: variant.image,
+      description: variant.description[lang],
+    })),
+  };
+}
 
 type LocalizedMenuCategory = {
   id: string;
@@ -40,6 +85,7 @@ export default async function MenuPage({
       price: item.price,
       description: item.description[validLang],
       image: item.image || "",
+      variantConfig: localizeVariantConfig(item as SourceVariantFields, validLang),
     })),
   }));
 
@@ -63,6 +109,11 @@ export default async function MenuPage({
       id: "hotdog",
       name: validLang === "tr" ? "HOTDOG" : "HOTDOG",
       items: getItems("hotdoglar"),
+    },
+    {
+      id: "doner",
+      name: "DÖNER",
+      items: getItems("donerler"),
     },
     {
       id: "ilave",

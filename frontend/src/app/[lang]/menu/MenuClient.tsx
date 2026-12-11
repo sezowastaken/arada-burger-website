@@ -5,6 +5,7 @@ import Image from "next/image";
 import CategoryFilter from "@/components/ui/CategoryFilter";
 import ProductCard from "@/components/ui/ProductCard";
 import MobileProductAccordion from "@/components/ui/MobileProductAccordion";
+import type { VariantConfig } from "@/components/ui/VariantSelector";
 import { LayoutGroup } from "framer-motion";
 
 interface MenuItem {
@@ -13,6 +14,7 @@ interface MenuItem {
   price: number;
   description: string;
   image: string;
+  variantConfig?: VariantConfig;
 }
 
 interface MenuCategory {
@@ -64,6 +66,9 @@ export default function MenuClient({
         return "/brand/mascots/burger_maskot.png";
       case "hotdog":
         return "/brand/mascots/hotdog_maskot.png";
+      case "doner":
+        // Döner maskotu yok; ürün fotoğrafı kullanılıyor
+        return "/menu/products/Tombik_Döner_Sade_Sos1-Photoroom.png";
       case "ilave":
         return "/brand/mascots/patates_maskotu.png";
       case "icecek":
@@ -84,6 +89,8 @@ export default function MenuClient({
           return "TAVUK";
         case "hotdog":
           return "HOTDOG";
+        case "doner":
+          return "DÖNER";
         case "ilave":
           return "İLAVE";
         case "icecek":
@@ -102,6 +109,8 @@ export default function MenuClient({
         return "CHICKEN";
       case "hotdog":
         return "HOTDOG";
+      case "doner":
+        return "DÖNER";
       case "ilave":
         return "EXTRAS";
       case "icecek":
@@ -145,6 +154,10 @@ export default function MenuClient({
         // Sosisli maskotu: Asset'in doğal boşluğu nedeniyle sağa kayık duruyordu. 
         // '-translate-x-[1px]' ile sola, 'translate-y-[3px]' ile aşağı merkezlendi.
         return "h-[86px] w-[86px] -translate-x-[1px] translate-y-[3px] scale-[1.05]";
+
+      case "doner":
+        // Döner fotoğrafı kare ve etrafı boşluklu; daire içinde maskotlarla aynı görsel ağırlıkta dursun
+        return "h-[84px] w-[84px] translate-x-0 translate-y-[2px] scale-[1.12]";
 
       case "ilave":
         // Patates (Extras) maskotu: Optik ağırlığı yukarıdaydı, 'translate-y-[3px]' ile aşağı çekildi.
@@ -211,20 +224,28 @@ export default function MenuClient({
         <div className="w-full flex-1">
                     {/* Mobile / Tablet Category Icons */}
           <div className="mb-10 lg:hidden">
-            <div className="mx-auto max-w-[390px] sm:max-w-none">
-              <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:grid-cols-6 sm:gap-x-5">
-                {filterCategories.map((category) => {
+            {/*
+              7 kategori: mobilde 3'lü ızgara (3-3-1, son ikon ortada),
+              sm ve üstünde ortalanmış satırlar (4-3).
+            */}
+            <div className="mx-auto max-w-[390px] sm:max-w-[480px]">
+              <div className="grid grid-cols-3 gap-x-4 gap-y-5 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-5">
+                {filterCategories.map((category, index) => {
                   const isActive = activeCategory === category.id;
                   const asset = getMobileCategoryAsset(category.id);
                   const compactLabel = getCompactMobileLabel(category.id);
                   const imageClass = getMobileCategoryImageClass(category.id);
+                  const isLoneLastIcon =
+                    index === filterCategories.length - 1 && filterCategories.length % 3 === 1;
 
                   return (
                     <button
                       key={category.id}
                       type="button"
                       onClick={() => handleCategoryClick(category.id)}
-                      className="flex flex-col items-center justify-start gap-2 text-center"
+                      className={`flex flex-col items-center justify-start gap-2 text-center sm:w-[100px] ${
+                        isLoneLastIcon ? "col-start-2" : ""
+                      }`}
                     >
                       <span
                         className={`relative flex h-[84px] w-[84px] items-center justify-center overflow-visible rounded-full border-2 transition-all duration-300 sm:h-[94px] sm:w-[94px] ${
@@ -295,6 +316,7 @@ export default function MenuClient({
                                 name={item.name}
                                 price={`₺${item.price}`}
                                 description={item.description}
+                                variantConfig={item.variantConfig}
                               />
                             ))}
                           </div>
@@ -311,6 +333,7 @@ export default function MenuClient({
                             name={item.name}
                             price={`₺${item.price}`}
                             description={item.description}
+                            variantConfig={item.variantConfig}
                           />
                         ))}
                       </div>

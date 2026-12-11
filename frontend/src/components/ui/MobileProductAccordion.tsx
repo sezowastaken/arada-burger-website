@@ -1,12 +1,16 @@
 "use client";
 
-import { useId, useState, useEffect } from "react";
+import { useId, useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import {
   AnimatePresence,
   motion,
   type Transition,
 } from "framer-motion";
+import VariantSelector, {
+  useVariantSelection,
+  type VariantConfig,
+} from "@/components/ui/VariantSelector";
 
 type MobileProductAccordionProps = {
   imageSrc?: string;
@@ -15,6 +19,8 @@ type MobileProductAccordionProps = {
   price: string;
   description: string;
   className?: string;
+  // Varsa kartta seçim butonları çıkar; görsel, fiyat ve açıklama seçime göre değişir
+  variantConfig?: VariantConfig;
 };
 
 // "PowerPoint Morph" tadında sürtünmesiz organik yay fiziği:
@@ -50,9 +56,45 @@ function MobileProductAccordion({
   price,
   description,
   className = "",
+  variantConfig,
 }: MobileProductAccordionProps) {
   const [open, setOpen] = useState(false);
   const uid = useId();
+
+  // Seçim, kapalı kart ile açılan pencere arasında ortak tutulur
+  const { selection, select, activeIndex, active, selectionLabel } =
+    useVariantSelection(variantConfig);
+  const shownPrice = active ? `₺${active.price}` : price;
+  const shownDescription = active ? active.description : description;
+
+  // Varyasyonlu kart daha uzun; açılınca listede bıraktığı boşluk gerçek yüksekliği kadar olmalı
+  const compactRef = useRef<HTMLElement | null>(null);
+  const [compactHeight, setCompactHeight] = useState<number>();
+
+  const openCard = () => {
+    if (variantConfig) setCompactHeight(compactRef.current?.offsetHeight);
+    setOpen(true);
+  };
+
+  /**
+   * Varyasyonlu ürünlerde tüm görseller üst üste durur, yalnızca seçili olan görünür;
+   * böylece seçim değişince yeni görsel yüklenmesini beklemeden anında değişir.
+   * Bu görseller kare ve ürünün etrafı şeffaf boşluk; object-cover yalnızca boşluğu kırpar.
+   */
+  const renderVariantImages = (className: string, sizes: string) =>
+    variantConfig?.variants.map((item, index) => (
+      <Image
+        key={item.image}
+        src={item.image}
+        alt={index === activeIndex ? `${imageAlt} (${selectionLabel})` : ""}
+        aria-hidden={index !== activeIndex}
+        fill
+        sizes={sizes}
+        className={`${className} object-cover transition-opacity duration-300 ${
+          index === activeIndex ? "opacity-100" : "opacity-0"
+        }`}
+      />
+    ));
 
   // Modal açıkken arkadaki body'nin kaymasını engelle:
   useEffect(() => {
@@ -92,10 +134,15 @@ function MobileProductAccordion({
       <div className={`relative ${className}`}>
         {open ? (
           // PLACEHOLDER: Compact kart havaya kalktığında arkada kalan listenin çökmesini engeller
-          <div className="h-[138px] w-full sm:h-[154px]" aria-hidden />
+          <div
+            className="h-[138px] w-full sm:h-[154px]"
+            style={variantConfig && compactHeight ? { height: compactHeight } : undefined}
+            aria-hidden
+          />
         ) : (
           /* COMPACT CARD (Kapalı Liste Durumu) */
           <motion.article
+            ref={compactRef}
             layoutId={ids.container}
             transition={layoutTransition}
             style={{
@@ -104,9 +151,84 @@ function MobileProductAccordion({
             }}
             className="overflow-hidden border border-on_surface/10 bg-background/95 backdrop-blur-sm"
           >
+            {variantConfig ? (
+              /*
+                VARYASYONLU KAPALI KART (ör. dönerler)
+                Uzun isim ("Sebzeli Alman Usulü Döner") görselin yanındaki dar sütuna
+                sığmadığı için isim tam genişlikte üstte; altında görsel + fiyat,
+                en altta seçim butonları. Butonlar kartı açan butonun dışında,
+                böylece seçim yapmak kartı açmaz.
+              */
+              <>
+                <button
+                  type="button"
+                  onClick={openCard}
+                  aria-expanded={false}
+                  className="flex w-full flex-col gap-3 p-4 pb-3 text-left sm:p-5 sm:pb-3"
+                >
+                  <motion.h3
+                    layoutId={ids.title}
+                    transition={layoutTransition}
+                    style={{ transformOrigin: "left center" }}
+                    className="font-display text-[1.85rem] font-black uppercase leading-[0.92] tracking-tight text-on_surface sm:text-[2rem]"
+                  >
+                    {name}
+                  </motion.h3>
+
+                  <div className="flex w-full items-center justify-between gap-x-4">
+                    <motion.div
+                      layoutId={ids.imageWrapper}
+                      transition={layoutTransition}
+                      style={{ borderRadius: IMG_RADIUS_COMPACT }}
+                      className="relative h-[104px] w-[150px] shrink-0 overflow-visible sm:h-[112px] sm:w-[160px]"
+                    >
+                      <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: IMG_RADIUS_COMPACT }}>
+                        <div className="absolute inset-0" style={starburstStyle} />
+                      </div>
+                      <div className="absolute inset-0 z-10 flex items-center justify-center overflow-visible">
+                        {renderVariantImages(
+                          "drop-shadow-[0_18px_20px_rgba(0,0,0,0.20)]",
+                          "180px"
+                        )}
+                      </div>
+                    </motion.div>
+
+                    <div className="flex shrink-0 items-center gap-3">
+                      <motion.span
+                        layoutId={ids.price}
+                        transition={layoutTransition}
+                        aria-live="polite"
+                        className="whitespace-nowrap rounded-full bg-[#f2a11a] px-4 py-1.5 font-display text-base font-black text-primary shadow-[2px_2px_0px_#1e1c10] sm:text-[1.05rem]"
+                      >
+                        {shownPrice}
+                      </motion.span>
+
+                      <motion.span
+                        layoutId={ids.chevron}
+                        transition={layoutTransition}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-surface_container_highest text-primary"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </motion.span>
+                    </div>
+                  </div>
+                </button>
+
+                <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                  <VariantSelector
+                    config={variantConfig}
+                    selection={selection}
+                    onSelect={select}
+                    size="touch"
+                  />
+                </div>
+              </>
+            ) : (
             <button
               type="button"
-              onClick={() => setOpen(true)}
+              onClick={openCard}
               aria-expanded={false}
               className="flex w-full items-center gap-x-5 p-4 text-left sm:p-5"
             >
@@ -181,6 +303,7 @@ function MobileProductAccordion({
                 </div>
               </div>
             </button>
+            )}
           </motion.article>
         )}
       </div>
@@ -189,7 +312,12 @@ function MobileProductAccordion({
       {/* Isolation from layout thrashing: Fixed position overlay out of DOM flow */}
       <AnimatePresence>
         {open && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-8">
+          <div
+            className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-8 ${
+              // Varyasyonlu pencere uzun: üstteki header ve alttaki menü çubuğu (z-50) arasında kalsın
+              variantConfig ? "pb-24 pt-24 sm:pb-24 sm:pt-24 md:pb-24 md:pt-24" : ""
+            }`}
+          >
             {/* Backdrop Ovelay - Tıklandığında Anında Kapatır */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -201,6 +329,111 @@ function MobileProductAccordion({
             />
 
             {/* Modal Content */}
+            {variantConfig ? (
+              /*
+                VARYASYONLU AÇIK KART
+                Sıra: fotoğraf → isim → seçim → fiyat → açıklama. Fiyat seçimin hemen
+                altında, böylece seçim değişince değişen fiyat göz önünde olur ve isim
+                tam genişlikte sığar. Alana sığmazsa pencere kendi içinde kayar.
+                Seçici ve fiyat kapatma butonunun dışında: seçim yapmak pencereyi kapatmaz.
+              */
+              <motion.article
+                layoutId={ids.container}
+                transition={layoutTransition}
+                style={{
+                  borderRadius: BASE_RADIUS,
+                  boxShadow: "0 24px 48px rgba(0,0,0,0.5)"
+                }}
+                className="relative max-h-full w-full max-w-[420px] overflow-y-auto overflow-x-hidden overscroll-contain border border-on_surface/10 bg-background/95 backdrop-blur-md"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-expanded={true}
+                  className="block w-full text-left"
+                >
+                  <div className="flex flex-col gap-4 p-5 pb-0 sm:p-6 sm:pb-0">
+                    <motion.div
+                      layoutId={ids.imageWrapper}
+                      transition={layoutTransition}
+                      style={{ borderRadius: IMG_RADIUS_EXPANDED }}
+                      className="relative h-[190px] w-full shrink-0 overflow-visible sm:h-[240px]"
+                    >
+                      <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: IMG_RADIUS_EXPANDED }}>
+                        <div className="absolute inset-0" style={starburstStyle} />
+                      </div>
+                      <div className="absolute inset-0 z-10 flex items-center justify-center overflow-visible">
+                        {renderVariantImages(
+                          "drop-shadow-[0_24px_36px_rgba(0,0,0,0.4)]",
+                          "420px"
+                        )}
+                      </div>
+                    </motion.div>
+
+                    <div className="flex w-full items-start justify-between gap-3">
+                      <motion.h3
+                        layoutId={ids.title}
+                        transition={layoutTransition}
+                        style={{ transformOrigin: "left center" }}
+                        className="font-display text-[2rem] font-black uppercase leading-[0.95] tracking-tight text-on_surface sm:text-[2.2rem]"
+                      >
+                        {name}
+                      </motion.h3>
+
+                      <motion.span
+                        layoutId={ids.chevron}
+                        transition={layoutTransition}
+                        animate={{ rotate: 180 }}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-primary/20 bg-surface_container_highest text-primary"
+                      >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M6 9L12 15L18 9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </motion.span>
+                    </div>
+                  </div>
+                </button>
+
+                <div className="px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                    transition={{ delay: 0.15, duration: 0.2 }}
+                  >
+                    <VariantSelector
+                      config={variantConfig}
+                      selection={selection}
+                      onSelect={select}
+                      size="touch"
+                    />
+                  </motion.div>
+
+                  <motion.span
+                    layoutId={ids.price}
+                    transition={layoutTransition}
+                    aria-live="polite"
+                    className="mt-4 inline-block whitespace-nowrap rounded-full bg-[#f2a11a] px-5 py-2 font-display text-lg font-black text-primary shadow-[2px_2px_0px_#1e1c10]"
+                  >
+                    {shownPrice}
+                  </motion.span>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.05 } }}
+                    transition={{ delay: 0.15, duration: 0.2 }}
+                  >
+                    <div className="mt-4 h-[10px] w-full opacity-95" style={checkerStyle} />
+                    <div className="mb-1 mt-4 rounded-[1.5rem] bg-surface_container_highest/85 p-4">
+                      <p className="font-[family:var(--font-manrope)] text-[1rem] font-bold leading-relaxed text-on_surface/80">
+                        {shownDescription}
+                      </p>
+                    </div>
+                  </motion.div>
+                </div>
+              </motion.article>
+            ) : (
             <motion.article
               layoutId={ids.container}
               transition={layoutTransition}
@@ -298,6 +531,7 @@ function MobileProductAccordion({
                 </div>
               </button>
             </motion.article>
+            )}
           </div>
         )}
       </AnimatePresence>

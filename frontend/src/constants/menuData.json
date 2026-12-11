@@ -110,45 +110,6 @@
             "en": "150 g burger patty, cheddar cheese, caramelized onion, pickles, truffle mayonnaise and hot sauce. Served with 150 g cajun-seasoned fries and onion rings."
           },
           "image": "/menu/products/Amos_Smash_Burger.png"
-        },
-        {
-          "id": "islak-hamburger-tekli",
-          "name": {
-            "tr": "Islak Hamburger",
-            "en": "Wet Burger"
-          },
-          "price": 130,
-          "description": {
-            "tr": "Burger köftesi, özel domates soslu yumuşak hamburger ekmeği.",
-            "en": "Burger patty, soft burger bun with special tomato sauce."
-          },
-          "image": "/menu/products/Islak_Hamburger_1.png"
-        },
-        {
-          "id": "islak-hamburger-uclu",
-          "name": {
-            "tr": "3'lü Islak Hamburger",
-            "en": "3-Piece Wet Burger"
-          },
-          "price": 370,
-          "description": {
-            "tr": "Burger köftesi, özel domates soslu yumuşak hamburger ekmeği.",
-            "en": "Burger patty, soft burger bun with special tomato sauce."
-          },
-          "image": "/menu/products/Islak_Hamburger_3.png"
-        },
-        {
-          "id": "islak-hamburger-besli",
-          "name": {
-            "tr": "5'li Islak Hamburger",
-            "en": "5-Piece Wet Burger"
-          },
-          "price": 600,
-          "description": {
-            "tr": "Burger köftesi, özel domates soslu yumuşak hamburger ekmeği.",
-            "en": "Burger patty, soft burger bun with special tomato sauce."
-          },
-          "image": "/menu/products/Islak_Hamburger_5.png"
         }
       ]
     },
@@ -284,6 +245,131 @@
             "en": "Beef frankfurter sausage, Russian salad, corn, ketchup, 2 onion rings and cajun fries"
           },
           "image": "/menu/products/Turunç_Hotdog.png"
+        }
+      ]
+    },
+    {
+      "id": "donerler",
+      "name": {
+        "tr": "Dönerler",
+        "en": "Döner"
+      },
+      "items": [
+        {
+          "id": "alman-usulu-doner",
+          "name": {
+            "tr": "Alman Usulü Döner",
+            "en": "German-Style Döner"
+          },
+          "price": 300,
+          "description": {
+            "tr": "100 gr tavuk döner, tombik ekmek, çoban salata, kara lahana turşusu, rende havuç, ketçap, patates kızartması ve garlic sos (yoğurt, sarımsaklı mayonez, maydanoz, dereotu).",
+            "en": "100 g chicken döner, tombik bread, shepherd's salad, pickled cabbage, grated carrot, ketchup, fries and garlic sauce (yogurt, garlic mayo, parsley, dill)."
+          },
+          "image": "/menu/products/Tombik_Döner_Sade_Sos1-Photoroom.png",
+          "options": [
+            {
+              "id": "meat",
+              "label": { "tr": "Döner seçimi", "en": "Choose döner" },
+              "choices": [
+                { "id": "tavuk", "label": { "tr": "Tavuk", "en": "Chicken" } },
+                { "id": "et", "label": { "tr": "Et", "en": "Meat" } }
+              ]
+            },
+            {
+              "id": "sauce",
+              "label": { "tr": "Sos seçimi", "en": "Choose sauce" },
+              "choices": [
+                { "id": "garlic", "icon": "🧄", "label": { "tr": "Garlic", "en": "Garlic" } },
+                { "id": "acili", "icon": "🌶️", "label": { "tr": "Acılı", "en": "Spicy" } }
+              ]
+            }
+          ],
+          "variants": [
+            {
+              "selection": { "meat": "tavuk", "sauce": "garlic" },
+              "price": 300,
+              "image": "/menu/products/Tombik_Döner_Sade_Sos1-Photoroom.png",
+              "description": {
+                "tr": "100 gr tavuk döner, tombik ekmek, çoban salata, kara lahana turşusu, rende havuç, ketçap, patates kızartması ve garlic sos (yoğurt, sarımsaklı mayonez, maydanoz, dereotu).",
+                "en": "100 g chicken döner, tombik bread, shepherd's salad, pickled cabbage, grated carrot, ketchup, fries and garlic sauce (yogurt, garlic mayo, parsley, dill)."
+              }
+            },
+            {
+              "selection": { "meat": "tavuk", "sauce": "acili" },
+              "price": 300,
+              "image": "/menu/products/Tombik_Döner_Sade_Sos2-Photoroom.png",
+              "description": {
+                "tr": "100 gr tavuk döner, tombik ekmek, çoban salata, kara lahana turşusu, rende havuç, ketçap, patates kızartması ve acılı sos (pul biber, domates salçası, nane).",
+                "en": "100 g chicken döner, tombik bread, shepherd's salad, pickled cabbage, grated carrot, ketchup, fries and spicy sauce (chili flakes, tomato paste, mint)."
+              }
+            },
+            {
+              "selection": { "meat": "et", "sauce": "garlic" },
+              "price": 380,
+              "image": "/menu/products/Et_Döner_Tombik_Sos1-Photoroom.png",
+              "description": {
+                "tr": "100 gr et döner, tombik ekmek, çoban salata, kara lahana turşusu, rende havuç, ketçap, patates kızartması ve garlic sos (yoğurt, sarımsaklı mayonez, maydanoz, dereotu).",
+                "en": "100 g meat döner, tombik bread, shepherd's salad, pickled cabbage, grated carrot, ketchup, fries and garlic sauce (yogurt, garlic mayo, parsley, dill)."
+              }
+            },
+            {
+              "selection": { "meat": "et", "sauce": "acili" },
+              "price": 380,
+              "image": "/menu/products/Et_Döner_Tombik_Sos2-Photoroom.png",
+              "description": {
+                "tr": "100 gr et döner, tombik ekmek, çoban salata, kara lahana turşusu, rende havuç, ketçap, patates kızartması ve acılı sos (pul biber, domates salçası, nane).",
+                "en": "100 g meat döner, tombik bread, shepherd's salad, pickled cabbage, grated carrot, ketchup, fries and spicy sauce (chili flakes, tomato paste, mint)."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sebzeli-alman-usulu-doner",
+          "name": {
+            "tr": "Sebzeli Alman Usulü Döner",
+            "en": "German-Style Döner with Veggies"
+          },
+          "price": 320,
+          "description": {
+            "tr": "100 gr tavuk döner, tombik ekmek, yağda kızartılmış dilim patlıcan, kabak ve havuç, patates kızartması ve beyaz garlic sos.",
+            "en": "100 g chicken döner, tombik bread, fried sliced eggplant, zucchini and carrot, fries and white garlic sauce."
+          },
+          "image": "/menu/products/Sebzeli Tavuk Döner-Photoroom.png",
+          "options": [
+            {
+              "id": "meat",
+              "label": { "tr": "Döner seçimi", "en": "Choose döner" },
+              "choices": [
+                { "id": "tavuk", "label": { "tr": "Tavuk", "en": "Chicken" } },
+                { "id": "et", "label": { "tr": "Et", "en": "Meat" } }
+              ]
+            }
+          ],
+          "fixedNote": {
+            "icon": "🧄",
+            "label": { "tr": "Sadece garlic sos", "en": "Garlic sauce only" }
+          },
+          "variants": [
+            {
+              "selection": { "meat": "tavuk" },
+              "price": 320,
+              "image": "/menu/products/Sebzeli Tavuk Döner-Photoroom.png",
+              "description": {
+                "tr": "100 gr tavuk döner, tombik ekmek, yağda kızartılmış dilim patlıcan, kabak ve havuç, patates kızartması ve beyaz garlic sos.",
+                "en": "100 g chicken döner, tombik bread, fried sliced eggplant, zucchini and carrot, fries and white garlic sauce."
+              }
+            },
+            {
+              "selection": { "meat": "et" },
+              "price": 400,
+              "image": "/menu/products/Sebzeli Et Döner-Photoroom.png",
+              "description": {
+                "tr": "100 gr et döner, tombik ekmek, yağda kızartılmış dilim patlıcan, kabak ve havuç, patates kızartması ve beyaz garlic sos.",
+                "en": "100 g meat döner, tombik bread, fried sliced eggplant, zucchini and carrot, fries and white garlic sauce."
+              }
+            }
+          ]
         }
       ]
     },
